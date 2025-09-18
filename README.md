@@ -14,6 +14,35 @@ Ini adalah proyek aplikasi web e-voting yang dibangun untuk keperluan pemilihan 
 
 ---
 
+## ✅ Fitur Selesai (Admin MVP)
+
+Saat ini, seluruh fungsionalitas backend untuk **Admin** sesuai rencana MVP sudah selesai dibangun. Admin dapat melakukan:
+
+* **Modul Autentikasi**
+    * Halaman Login yang aman.
+    * Proses Login dan Logout.
+    * Proteksi halaman admin (Middleware `auth`), hanya yang sudah login bisa masuk.
+
+* **Modul Manajemen Pemilihan**
+    * Melihat daftar semua sesi pemilihan.
+    * Menambah sesi pemilihan baru (CRUD - Create).
+    * Mengedit data sesi pemilihan (CRUD - Update).
+    * Menghapus sesi pemilihan (CRUD - Delete).
+
+* **Modul Manajemen Jabatan**
+    * Melihat daftar jabatan yang terkait dengan sebuah sesi pemilihan.
+    * Menambah jabatan baru untuk sesi pemilihan tertentu (CRUD - Create).
+    * Mengedit data jabatan (CRUD - Update).
+    * Menghapus jabatan (CRUD - Delete).
+
+* **Modul Manajemen Kandidat**
+    * Melihat daftar kandidat untuk sebuah jabatan spesifik.
+    * Menambah kandidat baru, **termasuk fungsionalitas upload foto** (CRUD - Create).
+    * Mengedit data kandidat, termasuk mengganti foto (CRUD - Update).
+    * Menghapus kandidat, termasuk menghapus file foto dari server (CRUD - Delete).
+
+---
+
 ## ⚙️ Panduan Instalasi & Setup
 
 Berikut adalah langkah-langkah untuk menjalankan proyek ini di lingkungan baru:
@@ -21,7 +50,7 @@ Berikut adalah langkah-langkah untuk menjalankan proyek ini di lingkungan baru:
 1.  **Clone Repository**
     ```bash
     git clone [URL_GITHUB_ANDA]
-    cd evoting-kampus
+    cd [NAMA_FOLDER_PROYEK]
     ```
 
 2.  **Install Dependencies PHP**
@@ -41,72 +70,37 @@ Berikut adalah langkah-langkah untuk menjalankan proyek ini di lingkungan baru:
     ```
 
 5.  **Konfigurasi Database**
-    Buka file `.env` dan sesuaikan pengaturan database:
-    ```env
-    DB_CONNECTION=mysql
-    DB_HOST=127.0.0.1
-    DB_PORT=3306
-    DB_DATABASE=evoting-kampus
-    DB_USERNAME=root
-    DB_PASSWORD=
-    ```
-    *Pastikan Anda sudah membuat database `evoting-kampus` di Laragon/HeidiSQL.*
+    Buka file `.env` dan sesuaikan pengaturan database Anda. Pastikan sudah membuat database kosong dengan nama yang sesuai.
 
 6.  **Jalankan Migrasi Database**
-    Perintah ini akan membuat semua tabel yang dibutuhkan.
     ```bash
     php artisan migrate
     ```
 
-7.  **Install Dependencies JavaScript**
+7.  **Buat Link Storage**
+    Perintah ini wajib agar foto yang diupload bisa tampil.
     ```bash
-    npm install
+    php artisan storage:link
     ```
 
-8.  **Jalankan Server Development**
-    Buka **dua terminal**.
-    * Di terminal pertama, jalankan Vite:
-        ```bash
-        npm run dev
-        ```
-    * Di terminal kedua, jalankan server PHP (opsional, karena Laragon sudah menanganinya):
-        ```bash
-        php artisan serve
-        ```
-    *Akses aplikasi melalui URL Laragon Anda: `http://evoting-kampus.test`*
-
+8.  **Install Dependencies JavaScript & Jalankan Vite**
+    Buka terminal baru dan jalankan dua perintah ini. Biarkan terminal kedua tetap berjalan.
+    ```bash
+    npm install
+    npm run dev
+    ```
+    
 ---
 
 ## 🧠 Analisis Alur & Algoritma
 
 Aplikasi ini berjalan dalam tiga fase utama:
 
-### Fase 1: Pra-Pemilihan (Admin Setup)
--   Admin melakukan login ke dashboard khusus.
--   Admin membuat sesi pemilihan baru (misal: "Pemilihan BEM 2025") dan mengatur jadwalnya.
--   Admin menambahkan jabatan yang diperebutkan (misal: "Ketua BEM").
--   Admin mendaftarkan para kandidat untuk setiap jabatan.
--   Admin mengimpor data pemilih (mahasiswa) dari file Excel/CSV yang didapat dari akademik. Sistem secara otomatis membuat akun dan mengirim email aktivasi.
+* **Fase 1: Pra-Pemilihan (Admin Setup)**
+    * Admin menyiapkan semua data melalui dashboard: membuat sesi pemilihan, mendefinisikan jabatan, dan mendaftarkan kandidat untuk setiap jabatan.
 
-### Fase 2: Masa Pemilihan (User Voting)
--   Sistem secara otomatis membuka akses pemilihan sesuai jadwal.
--   Pemilih (mahasiswa) login menggunakan NIM dan password.
--   Sistem memberlakukan verifikasi dua langkah (2FA) via email untuk keamanan tambahan.
--   Pemilih melihat surat suara, lalu memberikan suaranya.
--   Sistem anti-curang di database (`unique key` pada `user_id` & `jabatan_id`) mencegah pemilih memberikan suara lebih dari satu kali untuk jabatan yang sama.
+* **Fase 2: Masa Pemilihan (User Voting)**
+    * Pemilih (mahasiswa) login dan memberikan suaranya melalui antarmuka yang akan dibangun selanjutnya.
 
-### Fase 3: Pasca-Pemilihan (Hasil)
--   Sistem secara otomatis menutup akses pemilihan saat jadwal berakhir.
--   Admin dapat melihat hasil rekapitulasi suara secara real-time di dashboard.
--   Hasil perhitungan suara dapat dipublikasikan untuk dilihat oleh semua pemilih.
-
----
-
-## 🗃️ Struktur Database
-
-Database terdiri dari 5 tabel inti:
-1.  **`users`**: Menyimpan data pemilih dan admin.
-2.  **`pemilihan`**: Menyimpan informasi tentang setiap acara pemilihan.
-3.  **`jabatan`**: Menyimpan data posisi/jabatan yang diperebutkan.
-4.  **`kandidat`**: Menyimpan data para kandidat.
-5.  **`votes`**: Mencatat setiap suara yang masuk sebagai bukti transaksi.
+* **Fase 3: Pasca-Pemilihan (Hasil)**
+    * Sistem ditutup, dan admin dapat melihat serta mempublikasikan hasil pemilihan.

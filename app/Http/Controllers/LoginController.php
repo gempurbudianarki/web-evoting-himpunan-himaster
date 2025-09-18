@@ -40,4 +40,19 @@ class LoginController extends Controller
             'nim' => 'NIM atau Password yang dimasukkan tidak cocok.',
         ])->onlyInput('nim');
     }
+
+    // FUNGSI BARU UNTUK LOGOUT
+    /**
+     * Menangani proses logout.
+     */
+    public function logout(Request $request): RedirectResponse
+    {
+        Auth::logout();
+
+        $request->session()->invalidate();
+
+        $request->session()->regenerateToken();
+
+        return redirect('/login');
+    }
 }
