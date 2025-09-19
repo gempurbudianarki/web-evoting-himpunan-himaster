@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers; // <-- PERBAIKAN DI SINI
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -21,27 +21,28 @@ class LoginController extends Controller
      */
     public function authenticate(Request $request): RedirectResponse
     {
-        // 1. Validasi input dari form
         $credentials = $request->validate([
             'nim' => ['required'],
             'password' => ['required'],
         ]);
 
-        // 2. Coba untuk login
         if (Auth::attempt($credentials)) {
-            // 3. Jika berhasil, regenerate session & redirect ke dashboard
             $request->session()->regenerate();
 
-            return redirect()->intended('admin/dashboard');
+            // Cek role user yang login
+            if (Auth::user()->role === 'admin') {
+                return redirect()->intended('admin/dashboard');
+            }
+
+            // Jika bukan admin, arahkan ke beranda pemilih
+            return redirect()->intended('/beranda');
         }
 
-        // 4. Jika gagal, kembali ke halaman login dengan pesan error
         return back()->withErrors([
             'nim' => 'NIM atau Password yang dimasukkan tidak cocok.',
         ])->onlyInput('nim');
     }
 
-    // FUNGSI BARU UNTUK LOGOUT
     /**
      * Menangani proses logout.
      */
@@ -50,7 +51,6 @@ class LoginController extends Controller
         Auth::logout();
 
         $request->session()->invalidate();
-
         $request->session()->regenerateToken();
 
         return redirect('/login');
